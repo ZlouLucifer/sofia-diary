@@ -190,14 +190,17 @@ body {
 .page--last .writing { font-size: clamp(17px, 1.35vw, 19px); }
 .reader-controls {
   width: min(56vw, 560px, 88vw, calc(76vh * .67));
-  display: none;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   color: #ddcaa5;
   transform: translateX(-5px);
 }
-.reader-controls.visible { display: flex; }
+.reader-controls.visible { visibility: visible; opacity: 1; pointer-events: auto; }
 .nav-button {
   min-width: 112px;
   padding: 10px 13px;
@@ -213,13 +216,38 @@ body {
 .nav-button:disabled { opacity: .32; cursor: default; }
 .page-count { min-width: 70px; color: #c9b58f; font-size: 13px; text-align: center; }
 @media (max-width: 700px) {
-  body { padding: 16px 8px 18px; }
-  .book, .reader-controls { width: min(86vw, calc(72vh * .67)); transform: none; }
-  .writing { inset: 12.8% 11.7% 12.5% 19%; font-size: clamp(15px, 3.05vw, 19px); line-height: 1.34; }
-  .page--dense .writing { font-size: clamp(13.5px, 2.75vw, 16.5px); line-height: 1.26; }
-  .page--last .writing { font-size: clamp(14px, 2.9vw, 17px); }
-  .nav-button { min-width: 94px; padding: 9px 7px; font-size: 12px; }
+  body { padding: 12px 6px max(14px, env(safe-area-inset-bottom)); }
+  .stage { gap: 16px; }
+  /* На телефоне книга занимает почти всю ширину, но сохраняет вертикальные пропорции. */
+  .book, .reader-controls { width: min(94vw, 560px, calc(78vh * .67)); width: min(94vw, 560px, calc(78svh * .67)); transform: none; }
+  .writing {
+    inset: 13.5% 13% 13.5% 18%;
+    font-size: clamp(14px, 3.8vw, 17px);
+    line-height: 1.32;
+    letter-spacing: 0;
+  }
+  .entry { margin-bottom: 9px; }
+  .entry p { margin-bottom: 5px; }
+  .note { max-width: 100%; margin-left: 5px; line-height: 1.18; }
+  .note.overlap { margin-top: -6px; margin-left: 12px; }
+  .page--dense .writing {
+    inset: 12.7% 12.7% 12.7% 17.8%;
+    font-size: clamp(12.5px, 3.35vw, 15px);
+    line-height: 1.23;
+  }
+  .page--dense .entry { margin-bottom: 6px; }
+  .page--dense .entry p { margin-bottom: 4px; }
+  .page--dense .note { margin-bottom: 6px; }
+  .page--last .writing { font-size: clamp(13px, 3.5vw, 16px); }
+  .nav-button { min-width: 92px; padding: 9px 7px; font-size: 12px; }
   .page-count { min-width: 48px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .book, .reader-controls { width: min(94vw, 560px, calc(76vh * .67)); width: min(94vw, 560px, calc(76svh * .67)); }
+  .writing { inset: 13.5% 12.5% 13.5% 17.5%; font-size: 13.5px; line-height: 1.27; }
+  .page--dense .writing { font-size: 12px; line-height: 1.19; }
+  .page--last .writing { font-size: 12.5px; }
+  .note { font-size: .78em; }
 }
 @media (max-height: 690px) and (min-width: 701px) {
   .book, .reader-controls { width: min(48vw, calc(70vh * .67)); }
@@ -326,6 +354,25 @@ body {
   let currentPage = -1;
   let isOpen = false;
 
+  function fitActivePageText() {
+    const activeWriting = document.querySelector('.page.active .writing');
+    if (!activeWriting) return;
+
+    // Сбрасываем предыдущую подгонку и измеряем уже после применения мобильных стилей.
+    activeWriting.style.fontSize = '';
+    const baseSize = parseFloat(getComputedStyle(activeWriting).fontSize);
+    const isDense = activeWriting.closest('.page').classList.contains('page--dense');
+    const isMobile = window.matchMedia('(max-width: 700px)').matches;
+    const minSize = isMobile ? (isDense ? 10.8 : 11.5) : 14;
+    let size = baseSize;
+
+    // Уменьшаем шрифт только настолько, насколько нужно конкретной странице.
+    while (activeWriting.scrollHeight > activeWriting.clientHeight + 2 && size > minSize) {
+      size = Math.max(minSize, size - 0.25);
+      activeWriting.style.fontSize = `${size}px`;
+    }
+  }
+
   function renderPage(index) {
     pages.forEach((page, i) => page.classList.toggle('active', i === index));
     currentPage = index;
@@ -333,6 +380,7 @@ body {
     previousButton.textContent = index === 0 ? '← Обложка' : '← Назад';
     nextButton.textContent = index === pages.length - 1 ? 'Конец' : 'Далее →';
     nextButton.disabled = index === pages.length - 1;
+    requestAnimationFrame(fitActivePageText);
   }
 
   function openDiary() {
@@ -360,6 +408,9 @@ body {
   }
 
   cover.addEventListener('click', openDiary);
+  document.fonts?.ready.then(() => requestAnimationFrame(fitActivePageText));
+  window.addEventListener('resize', () => requestAnimationFrame(fitActivePageText), { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(fitActivePageText, 120), { passive: true });
   previousButton.addEventListener('click', goPrevious);
   nextButton.addEventListener('click', goNext);
 
