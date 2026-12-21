@@ -1,13 +1,402 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Дневник Софии Мухиной</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный дневник</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Bad+Script&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at center, #51402e 0%, #29231e 55%, #151413 100%);
+  color: #251b13;
+  font-family: Georgia, serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 12px;
+}
+
+.book {
+  position: relative;
+  width: min(900px, 100%);
+  padding: 22px;
+  border-radius: 9px 17px 17px 9px;
+  background:
+    linear-gradient(100deg, #21140e, #50321f 8%, #39251a 50%, #21150f 100%);
+  box-shadow:
+    0 25px 65px #000b,
+    inset 3px 0 5px #9b7650,
+    inset -4px 0 8px #100b08;
+}
+
+.book::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #98734b;
+  border-radius: 5px 11px 11px 5px;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #9a8057;
+  background: linear-gradient(135deg,#d0b887,#665034);
+  box-shadow: 0 2px 5px #0009;
+  z-index: 5;
+}
+.corner.tl { top: 8px; left: 8px; border-radius: 5px 0 9px 0; }
+.corner.tr { top: 8px; right: 8px; border-radius: 0 5px 0 9px; }
+.corner.bl { bottom: 8px; left: 8px; border-radius: 0 9px 0 5px; }
+.corner.br { bottom: 8px; right: 8px; border-radius: 9px 0 5px 0; }
+
+.pages {
+  position: relative;
+  min-height: 680px;
+  background: #ad9873;
+  padding: 8px;
+  box-shadow: inset 0 0 14px #44301b;
+}
+
+.sheet {
+  display: none;
+  position: relative;
+  min-height: 660px;
+  padding: 48px clamp(23px, 6vw, 65px) 65px;
+  overflow: hidden;
+  background-color: #d1bd96;
+  background-image:
+    radial-gradient(ellipse at 15% 20%, #876b4320 0 2%, transparent 25%),
+    radial-gradient(ellipse at 85% 80%, #77563220 0 3%, transparent 26%),
+    radial-gradient(ellipse at 70% 10%, #fff2d020, transparent 30%),
+    repeating-linear-gradient(7deg, transparent 0 30px, #8067440a 31px 32px);
+  box-shadow:
+    inset 0 0 35px #70553655,
+    0 2px 8px #38261677;
+  animation: appear .35s ease;
+}
+
+.sheet.active { display: block; }
+
+@keyframes appear {
+  from { opacity: .4; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #80674438;
+  pointer-events: none;
+}
+
+.cover {
+  display: none;
+  min-height: 660px;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 30% 20%, #79503355, transparent 45%),
+    repeating-linear-gradient(95deg, #3d2418 0 4px, #452a1b 5px 8px, #352016 9px 12px);
+  color: #d4bd8e;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  box-shadow: inset 0 0 45px #130b07;
+}
+
+.cover.active { display: flex; }
+
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 25px;
+  border: 2px solid #a68a5a;
+  outline: 1px solid #a68a5a;
+  outline-offset: 5px;
+}
+
+.cover-title {
+  font-family: "Marck Script", cursive;
+  font-size: clamp(42px, 8vw, 68px);
+  color: #cbb17c;
+  text-shadow: 1px 2px 2px #100804, 0 0 12px #d7bb8033;
+  border-top: 2px solid #a58a5b;
+  border-bottom: 2px solid #a58a5b;
+  padding: 14px 28px;
+  margin-top: 40px;
+}
+
+.cover-small {
+  font-family: "Marck Script", cursive;
+  color: #b49b70;
+  margin-top: 20px;
+  font-size: 19px;
+}
+
+h2 {
+  font-family: "Marck Script", cursive;
+  text-align: center;
+  font-weight: normal;
+  font-size: 34px;
+  margin: 0 0 22px;
+  color: #352719;
+}
+
+.entry {
+  font-family: "Marck Script", cursive;
+  font-size: clamp(21px, 3vw, 26px);
+  line-height: 1.75;
+  color: #21180f;
+  position: relative;
+  z-index: 1;
+}
+
+.entry p { margin: 0; }
+.entry .gap { height: 23px; }
+
+.note {
+  font-family: "Bad Script", cursive;
+  color: #174c88;
+  font-size: clamp(16px, 2.4vw, 19px);
+  line-height: 1.45;
+  margin: 3px 0 8px 12px;
+  position: relative;
+  transform: rotate(-1.2deg);
+  z-index: 2;
+}
+
+.note::before {
+  content: "↗";
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  margin-right: 6px;
+}
+
+.note.underline {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1px;
+}
+
+.note.crooked { transform: rotate(1.4deg); margin-left: 25px; }
+
+.note.circle span {
+  border: 1px solid #174c88;
+  border-radius: 50%;
+  padding: 0 5px;
+}
+
+.page-number {
+  position: absolute;
+  bottom: 22px;
+  right: 34px;
+  font-family: "Bad Script", cursive;
+  font-size: 15px;
+  color: #796449;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 5px 3px;
+  color: #d7c49d;
+  font-family: Georgia, serif;
+}
+
+button {
+  background: linear-gradient(#806044,#50351f);
+  border: 1px solid #b49a6c;
+  color: #f0dfb8;
+  border-radius: 4px;
+  padding: 11px 18px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover { background: #94714c; }
+button:disabled { opacity: .35; cursor: default; }
+
+.counter {
+  font-size: 13px;
+  text-align: center;
+}
+
+@media(max-width:600px) {
+  body { padding: 10px 5px; }
+  .book { padding: 13px; }
+  .pages { min-height: 600px; }
+  .sheet { min-height: 580px; padding: 36px 22px 60px; }
+  .cover { min-height: 580px; }
+  .corner { width: 25px; height: 25px; }
+  .controls { padding-top: 12px; }
+  button { padding: 10px 11px; font-size: 12px; }
+}
+</style>
 </head>
+
 <body>
- <main class="page">
-    <h1>Дневник Софии Мухиной</h1>
-  </main>
+
+<div class="book">
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <div class="pages">
+
+    <!-- ОБЛОЖКА -->
+    <section class="cover active" id="cover">
+      <div class="cover-title">Личный дневник</div>
+      <div class="cover-small">Виктор Мухин</div>
+      <button style="margin-top:65px" onclick="openBook()">Открыть дневник</button>
+    </section>
+
+    <!-- ЛИСТ 1 -->
+    <section class="sheet" id="page1">
+      <h2>Записи</h2>
+      <div class="entry">
+        <p>Самосбора нет уже неделю. А отец всё равно заставляет проверять гермодвери на исправность. Странная, но вполне эффективная привычка.</p>
+        <div class="note crooked">Кажется, я и сама начинаю проверять их по два раза.</div>
+
+        <div class="gap"></div>
+
+        <p>Начальство выделило нам комнату. Вместе с ней в распоряжение группы поступил новый боец.</p>
+        <p>Молодой паренёк, Колька. Возраст точно не уточняла. Новобранец, опыта практически нет. Предстоит разобраться с его подготовкой и определить, насколько он пригоден к службе в составе группы.</p>
+
+        <div class="gap"></div>
+
+        <p>Первое задание оказалось не таким простым, как предполагалось. При обследовании жилого помещения обнаружили старика и неизвестную субстанцию. Обстановка вызвала ряд вопросов, на которые у нас не было ответов.</p>
+        <div class="note underline">Старик оказался хтонью. Нужно было понять это раньше.</div>
+      </div>
+      <div class="page-number">01</div>
+    </section>
+
+    <!-- ЛИСТ 2 -->
+    <section class="sheet" id="page2">
+      <h2>Записи</h2>
+      <div class="entry">
+        <p>В ходе доклада я произнесла фразу «Алиса в стране чудес». После этого стало ясно, что произошедшее представляет куда большую опасность, чем казалось изначально. Отряд договорился придерживаться общей версии событий.</p>
+        <div class="note crooked">Надеюсь, никто не решит проявить инициативу и рассказать лишнего. Скрыться не могу, не хочу потерять отца.</div>
+
+        <div class="gap"></div>
+
+        <p>Перед отправлением удалось увидеться с отцом. Он передал мне запас тушёнки и несколько указаний на случай, если придётся искать помощь или договариваться о проходе. Я решила сохранить припасы для группы.</p>
+        <div class="note underline">Он снова решает за меня, а я даже не могу сказать «нет». Да и не хочу, чтобы переживал. Соглашаюсь…</div>
+      </div>
+      <div class="page-number">02</div>
+    </section>
+
+    <!-- ЛИСТ 3 -->
+    <section class="sheet" id="page3">
+      <h2>Записи</h2>
+      <div class="entry">
+        <p>Во время дальнейшего продвижения были обнаружены неизвестные свитки. После контакта с одним из них Коля почувствовал себя плохо. Позднее аналогичные симптомы появились у меня.</p>
+        <p>В ходе возникшего конфликта с Колей произошёл провал в памяти. Следующее, что я помню, — холодный металлический пол лифта.</p>
+        <div class="note crooked">Не помню этих событий, но, похоже, я напала на них… А ещё заражение. Хтонь нужно уничтожать, но мой отряд дал нам шанс.</div>
+      </div>
+      <div class="page-number">03</div>
+    </section>
+
+    <!-- ЛИСТ 4 -->
+    <section class="sheet" id="page4">
+      <h2>Записи</h2>
+      <div class="entry">
+        <p>Позднее нам встретился Димка Сиплый. Он продал мне рацию, через которую я теперь смогу связываться с отцом.</p>
+        <div class="note crooked">Теперь хотя бы смогу услышать его голос. И знать, что он жив.</div>
+
+        <div class="gap"></div>
+
+        <p>Затем мы встретили Вениамина Семёновича Котолуна, участника пропавшей экспедиции. Из его рассказа стало известно, что группа должна была обследовать участок протяжённостью пятьдесят километров, однако смогла пройти только до отметки 10,1 км.</p>
+
+        <p>Руководителем экспедиции был Игорь Павлович Волконский. По мнению Котолуна, тот мог располагать сведениями, о которых не сообщил остальным.</p>
+
+        <p>Учёный также рассказал о средстве, известном как «синий отвар». По имеющимся данным, оно способно ослаблять симптомы заражения. Для продолжения исследований Котолуну необходимы лабораторные инструменты, оставленные в вагоне на отметке 8,6 км. Код замка — 7409.</p>
+        <div class="note underline">Учёный знает о заражении. Если взболтнёт лишнего, нам не жить. Пусть вылечит, а дальше посмотрим, куда его.</div>
+      </div>
+      <div class="page-number">04</div>
+    </section>
+
+    <!-- ЛИСТ 5 -->
+    <section class="sheet" id="page5">
+      <h2>Записи</h2>
+      <div class="entry">
+        <p>Помимо этого, стали известны сведения о поселении «Перевалочная», расположенном на отметке 5,2 км, вооружённых группах на маршруте и культистах в районе сорокового километра.</p>
+
+        <p>Связь на большей части пути отсутствует. Последний известный сигнал был получен около десятого километра на частоте 148,5 МГц.</p>
+
+        <p>Перед отправлением дальше я связалась с отцом. Он сообщил, что направляется ко мне.</p>
+        <div class="note crooked">Пятый километр. Нужно дождаться его там. Главное — не уйти слишком далеко. Он едет ко мне.</div>
+
+        <div class="gap"></div>
+
+        <p>Текущие задачи: найти Волконского, получить лабораторное оборудование и выяснить, возможно ли остановить заражение.</p>
+      </div>
+      <div class="page-number">05</div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button id="prev" onclick="turn(-1)" disabled>← Назад</button>
+    <div class="counter" id="counter">Обложка</div>
+    <button id="next" onclick="turn(1)">Далее →</button>
+  </div>
+</div>
+
+<script>
+let current = -1;
+const total = 5;
+
+function showPage() {
+  document.querySelectorAll('.sheet, .cover').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  if (current === -1) {
+    document.getElementById('cover').classList.add('active');
+    document.getElementById('counter').textContent = 'Обложка';
+  } else {
+    document.getElementById('page' + (current + 1)).classList.add('active');
+    document.getElementById('counter').textContent =
+      'Лист ' + (current + 1) + ' из ' + total;
+  }
+
+  document.getElementById('prev').disabled = current === -1;
+  document.getElementById('next').textContent =
+    current === total - 1 ? 'К обложке ↺' : 'Далее →';
+}
+
+function openBook() {
+  current = 0;
+  showPage();
+}
+
+function turn(direction) {
+  if (current === total - 1 && direction === 1) {
+    current = -1;
+  } else {
+    current = Math.max(-1, Math.min(total - 1, current + direction));
+  }
+  showPage();
+}
+
+showPage();
+</script>
+
 </body>
 </html>
